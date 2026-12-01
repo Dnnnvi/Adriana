@@ -6,17 +6,17 @@
 <title>Ramo de nubecitas y Snoopy</title>
 <style>
   :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
-  html, body { height: 100%; margin: 0; background: #000; overflow: hidden; }
+  html, body { height: 100%; margin: 0; background: #000; }
   body { display: flex; align-items: center; justify-content: center; }
   canvas { max-width: 100%; max-height: 100%; aspect-ratio: 4 / 5; display: block; }
-  #ov { position: fixed; inset: 0; z-index: 99; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(14,14,15,.82); color: #e8e8ea; font: 22px "Courier New", monospace; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-  #snd { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 100; display: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,.15); color: #fff; font-size: 20px; cursor: pointer; }
+  #ov { position: fixed; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: rgba(14,14,15,.78); color: #e8e8ea; font: 20px "Courier New", monospace; cursor: pointer; }
+  #snd { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 3; display: none; width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font-size: 20px; cursor: pointer; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="ov" onclick="iniciarTodo()" ontouchstart="iniciarTodo()">Toca para empezar</div>
-<button id="snd" onclick="alternarSonido()" aria-label="Sonido">🔊</button>
+<div id="ov">Toca para empezar</div>
+<button id="snd" aria-label="Sonido">🔊</button>
 <script>
 const W=600,H=750,CW=6,CH=8,COLS=100,ROWS=93,GY=690,PX=7,NIV=14;
 const XB=W/2,S_PL=0.9,S_MANO=0.38,GRIP=66.5/S_PL,VEL=150,ZAN=24,T_FLOR=3.6,T_ENTRA=3.4;
@@ -36,6 +36,7 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 const R1=rng(11),U=(a,b)=>a+(b-a)*R1(),N=(s)=>s*Math.sqrt(-2*Math.log(1-R1()))*Math.cos(2*Math.PI*R1());
 const bez=(p0,p1,p2,n)=>{const o=[];for(let i=0;i<n;i++){const t=i/(n-1),a=(1-t)*(1-t),b=2*(1-t)*t,c=t*t;o.push([a*p0[0]+b*p1[0]+c*p2[0],a*p0[1]+b*p1[1]+c*p2[1]])}return o};
 
+// ---- ramo ----
 const G=[0,-115],C=[0,-295],EX=195,EY=175,NP=150,NS=38;
 const tips=[],rho=[],puffs=[];
 for(let k=0;k<NP+NS;k++){
@@ -63,6 +64,7 @@ cinta=cinta.concat(bez([-4,-146],[-44,-118],[-52,-50],24),bez([5,-146],[38,-108]
 let tallos=[];
 for(let q=-1;q<=1;q+=0.5)tallos=tallos.concat(bez([q*7,G[1]],[q*9,G[1]/2],[q*7,0],24));
 
+// ---- texto numerico ----
 const rr=rng(3),RUIDO=new Float32Array(ROWS*COLS),DIG0=new Uint8Array(ROWS*COLS),VELD=new Float32Array(ROWS*COLS);
 const vs=[0,0,0,0.5,1,2];
 for(let i=0;i<ROWS*COLS;i++){RUIDO[i]=rr();DIG0[i]=Math.floor(rr()*10);VELD[i]=vs[Math.floor(rr()*6)]}
@@ -96,6 +98,7 @@ function lumRamo(lum,t,b,s,th,Px,Py){
   for(const p of cinta){const q=sc(p[0],p[1]);stamp(lum,q[0],q[1],2.6,0.85*ap,2,2)}
 }
 
+// ---- estado ----
 function snoopyEstado(t){
   if(t<T_ENTRA)return{x:X_INI+200,paso:0,bob:0};
   if(t<T_PARA){const d=VEL*(t-T_ENTRA);return{x:X_INI-d,paso:Math.floor(d/ZAN)%2,bob:0}}
@@ -110,6 +113,7 @@ function ramoEstado(t){
   return{b,s,th:sway*(1-u)+(TH_MANO+walk+0.02*Math.sin(2.1*t))*u,Px,Py};
 }
 
+// ---- Snoopy sprite ----
 function buildSnoopy(paso){
   const f=SPR.map(r=>r.split(''));
   if(paso)for(let r=20;r<f.length;r++){f[r]=f[r].slice(1).concat(' ')}
@@ -121,6 +125,7 @@ function buildSnoopy(paso){
 }
 const SNO=[buildSnoopy(0),buildSnoopy(1)];
 
+// ---- felicitación (letra por letra mientras Snoopy se va) ----
 const FRASE=['Feliz cumpleaños','Adriana'];
 function texto(t){
   const ini=T_SALE+0.3,dur=3.0,total=FRASE[0].length+FRASE[1].length,p=(t-ini)/dur;
@@ -137,7 +142,7 @@ function texto(t){
   });
   ctx.restore();
 }
-
+// ---- dibujo ----
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
 const lum=new Float32Array(ROWS*COLS);
@@ -161,64 +166,56 @@ function dibujar(t){
   if(s.x<W+40)ctx.drawImage(SNO[s.paso],Math.round(s.x)-PX,GY-SPR_H-s.bob-PX);
   texto(t);
 }
-
-let AC=null,master=null,muted=false,T0=0,notaIdx=0,iniciado=false;
+// ---- música: caja de música + destellos ----
+let AC=null,master=null,muted=false,cyc=-1,T0=0;
 const F={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99,A:880};
 const MEL='CCGGAAGFFEEDDC'.split('');
-const P=[1046.5,1174.7,1318.5,1568,1760];
-
-function tocarNota(f,d,v){
-  if(!AC||muted)return;
-  if(AC.state==='suspended')AC.resume();
-  const w=AC.currentTime+0.02;
+function tono(f,w,d,v){
   const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),g2=AC.createGain();
   o.type='sine';o.frequency.value=f;o2.type='triangle';o2.frequency.value=f*2;g2.gain.value=0.25;
   o.connect(g);o2.connect(g2);g2.connect(g);g.connect(master);
   g.gain.setValueAtTime(0.0001,w);g.gain.linearRampToValueAtTime(v,w+0.01);g.gain.exponentialRampToValueAtTime(0.0001,w+d);
   o.start(w);o2.start(w);o.stop(w+d+0.05);o2.stop(w+d+0.05);
 }
-
+function programar(base){
+  MEL.forEach((n,i)=>tono(F[n],base+0.2+i*0.45,i%7===6?1.2:0.9,0.22));
+  const P=[1046.5,1174.7,1318.5,1568,1760];
+  for(let i=0;i<18;i++)tono(P[Math.floor(Math.random()*5)],base+0.3+Math.random()*3.4,0.7,0.05);
+}
 function loop(now){
-  const t=Math.max(0,(now-T0)/1000);
-  dibujar(t);
-  requestAnimationFrame(loop);
+  const t=Math.max(0,(now-T0)/1000),k=Math.floor(t/T_CICLO);
+  if(AC&&k!==cyc)programar(AC.currentTime-(t-k*T_CICLO));
+  cyc=k;dibujar(t);requestAnimationFrame(loop);
 }
-
 dibujar(0);
-
+const ov=document.getElementById('ov'),bt=document.getElementById('snd');
 function iniciarTodo(){
-  if(iniciado)return;
-  iniciado=true;
-  document.getElementById('ov').style.display='none';
-  document.getElementById('snd').style.display='block';
+  if(AC)return;
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(A){
+    AC=new A();
+    master=AC.createGain();
+    master.gain.value=0.5;
+    master.connect(AC.destination);
+    if(AC.state==='suspended')AC.resume();
+    const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();
+    s.buffer=b;s.connect(AC.destination);s.start(0);
+  }
+  ov.style.display='none';
+  bt.style.display='block';
   T0=performance.now();
+  cyc=0;
+  if(AC)programar(AC.currentTime+0.05);
   requestAnimationFrame(loop);
-  try{
-    const A=window.AudioContext||window.webkitAudioContext;
-    if(A){
-      AC=new A();
-      master=AC.createGain();
-      master.gain.value=0.5;
-      master.connect(AC.destination);
-      if(AC.state==='suspended')AC.resume();
-      tocarNota(F[MEL[0]],0.9,0.22);
-      notaIdx=1;
-      setInterval(()=>{
-        const i=notaIdx%MEL.length;
-        tocarNota(F[MEL[i]],i%7===6?1.2:0.9,0.22);
-        if(Math.random()<0.6)tocarNota(P[Math.floor(Math.random()*5)],0.7,0.05);
-        notaIdx++;
-      },450);
-    }
-  }catch(e){}
 }
-
-function alternarSonido(){
+ov.addEventListener('click',iniciarTodo);
+ov.addEventListener('touchend',(e)=>{e.preventDefault();iniciarTodo();},{passive:false});
+bt.addEventListener('click',()=>{
   if(AC&&AC.state==='suspended')AC.resume();
   muted=!muted;
   if(master)master.gain.value=muted?0:0.5;
-  document.getElementById('snd').textContent=muted?'🔇':'🔊';
-}
+  bt.textContent=muted?'🔇':'🔊';
+});
 </script>
 </body>
 </html>
