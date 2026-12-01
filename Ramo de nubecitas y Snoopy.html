@@ -103,7 +103,4 @@ function snoopyEstado(t){
   if(t<T_ENTRA)return{x:X_INI+200,paso:0,bob:0};
   if(t<T_PARA){const d=VEL*(t-T_ENTRA);return{x:X_INI-d,paso:Math.floor(d/ZAN)%2,bob:0}}
   if(t<T_SALE)return{x:X_STOP,paso:0,bob:0};
-  const d=VEL*(t-T_SALE),p=Math.floor(d/ZAN)%2;return{x:X_STOP-d,paso:p,bob:p?3:0};
-}
-function ramoEstado(t){
-  const b=0.5-0.5*Math.cos
+  const d=VEL*(t-T_SALE),p=Math.floor(d/ZAN
